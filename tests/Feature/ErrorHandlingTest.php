@@ -1,8 +1,5 @@
 <?php
 
-use Filament\Notifications\Livewire\Notifications;
-use Filament\Notifications\Notification;
-use Filament\Notifications\NotificationMailbox;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Validation\ValidationException;
@@ -34,29 +31,13 @@ function runImport(array $rows)
         ->callAction('import', data: ['upload' => spreadsheet($rows)]);
 }
 
-function lastNotification(): Notification
-{
-    if (class_exists(NotificationMailbox::class)) {
-        app(NotificationMailbox::class)->flush();
-    }
-
-    $notifications = new Notifications;
-    $notifications->mount();
-
-    if (method_exists($notifications, 'pullNotifications')) {
-        $notifications->pullNotifications();
-    }
-
-    return $notifications->notifications->last();
-}
-
 it('turns a stopped import into a notification of the same type and keeps the modal open', function (string $type, string $title) {
     StopAtThirdRowImport::$type = $type;
     ImportPage::$configureAction = fn (ExcelImportAction $action) => $action->use(StopAtThirdRowImport::class);
 
     runImport(contactRows(4))->assertActionMounted('import');
 
-    $notification = lastNotification();
+    $notification = sentNotifications()->last();
 
     expect($notification->getTitle())->toBe($title)
         ->and($notification->getBody())->toBe("Stopped with {$type}");
@@ -81,7 +62,7 @@ it('stops when required headers are missing', function () {
 
     runImport(contactRows(1));
 
-    expect(lastNotification()->getBody())->toBe('Missing required headers: phone. Expected headers: name, email, phone');
+    expect(sentNotifications()->last()->getBody())->toBe('Missing required headers: phone. Expected headers: name, email, phone.');
 });
 
 it('calls the enhanced import hooks in order', function () {
@@ -107,7 +88,7 @@ it('reports a database error without showing sql and says nothing was saved', fu
 
     Exceptions::assertReported(QueryException::class);
 
-    expect(lastNotification()->getBody())
+    expect(sentNotifications()->last()->getBody())
         ->toBe('The import stopped at row 4. No rows were saved.')
         ->and(Contact::count())->toBe(0);
 });
@@ -118,7 +99,7 @@ it('counts the rows saved before the error when the excel transaction is off', f
 
     runImport(rowsWithBrokenThirdRow());
 
-    expect(lastNotification()->getBody())
+    expect(sentNotifications()->last()->getBody())
         ->toBe('The import stopped at row 4. 2 rows were saved before the error. Call useTransaction() on the action to save all rows or none.')
         ->and(Contact::count())->toBe(2);
 });
@@ -130,7 +111,7 @@ it('saves no row when useTransaction is on', function () {
 
     runImport(rowsWithBrokenThirdRow());
 
-    expect(lastNotification()->getBody())
+    expect(sentNotifications()->last()->getBody())
         ->toBe('The import stopped at row 4. No rows were saved.')
         ->and(Contact::count())->toBe(0);
 });
@@ -142,7 +123,7 @@ it('shows a generic message when a custom import class fails', function () {
     runImport(contactRows(1));
 
     Exceptions::assertReported(RuntimeException::class);
-    expect(lastNotification()->getBody())->toBe('The file could not be imported. The error was reported to the application log.');
+    expect(sentNotifications()->last()->getBody())->toBe('The file could not be imported. The error was reported to the application log.');
 });
 
 it('refuses to combine queued imports with useTransaction or deleteUploadedFile', function (string $method) {
@@ -166,6 +147,6 @@ it('turns a stop thrown by the after import hook into a notification', function 
 
     runImport(contactRows(1))->assertActionMounted('import');
 
-    expect(lastNotification()->getBody())->toBe('Synced with warnings')
+    expect(sentNotifications()->last()->getBody())->toBe('Synced with warnings')
         ->and(Contact::count())->toBe(1);
 });

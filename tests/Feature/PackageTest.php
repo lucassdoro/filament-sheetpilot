@@ -17,7 +17,7 @@ it('registers the plugin under the eightynine id', function () {
 });
 
 it('loads the translations under the sheetpilot namespace', function () {
-    expect(__('sheetpilot::sheetpilot.import_action_heading'))->toBe('Import Excel');
+    expect(__('sheetpilot::sheetpilot.import_action_heading'))->toBe('Import spreadsheet');
 
     app()->setLocale('pt_BR');
 

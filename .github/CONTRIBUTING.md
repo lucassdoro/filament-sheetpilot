@@ -33,7 +33,7 @@ The tests use an in-memory SQLite database. To run the database tests against My
 To test against Filament 4, require it before running the suite:
 
 ```bash
-composer require "filament/filament:^4.13" --dev --no-update
+composer require "filament/filament:^4.13" --no-update
 composer update
 ```
 

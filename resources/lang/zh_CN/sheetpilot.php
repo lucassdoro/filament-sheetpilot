@@ -13,8 +13,8 @@ return [
     'import_success_message' => '文件已成功导入。',
 
     'validation_failed' => ':message 行：:rows。',
-    'validation_nothing_saved' => '没有保存任何行。请修正以下行后重新上传文件。',
-    'validation_more_rows' => ':rows 等，另有 :count 行',
+    'validation_nothing_saved' => '没有保存任何行。请修正以下行后重新上传文件：',
+    'validation_more_rows' => ':rows，另有 :count 行',
 
     'import_stopped_at_row' => '导入在第 :row 行停止。',
     'import_rolled_back' => '没有保存任何行。',
@@ -27,5 +27,5 @@ return [
 
     'file_empty_error' => '上传的文件为空或没有有效数据。',
     'header_read_error' => '无法读取上传文件的标题行。',
-    'missing_headers_error' => '缺少必需的列：:missing。预期的列：:expected',
+    'missing_headers_error' => '缺少必需的列：:missing。预期的列：:expected。',
 ];

@@ -97,6 +97,7 @@ trait HasExcelImportAction
         return $this;
     }
 
+    // Import notifications are sent by importData() with the row counts their closures expect.
     public function sendSuccessNotification(): static
     {
         return $this;
@@ -140,7 +141,7 @@ trait HasExcelImportAction
     protected function makeImportObject($livewire): object
     {
         return new $this->importClass(
-            method_exists($livewire, 'getModel') ? $livewire->getModel() : null,
+            $this->getCustomModel() ?? (method_exists($livewire, 'getModel') ? $livewire->getModel() : null),
             $this->importClassAttributes,
             $this->additionalData,
         );
@@ -359,22 +360,6 @@ trait HasExcelImportAction
         ]);
     }
 
-    private function makeNotification(string $status, string $title, string $body): Notification
-    {
-        return Notification::make()->status($status)->title($title)->body($body);
-    }
-
-    private function sendNotification(Notification|Closure|null $customization, Notification $notification, array $injections): void
-    {
-        $notification = $this->evaluate($customization, ['notification' => $notification, ...$injections]) ?? $notification;
-
-        if (blank($notification->getTitle())) {
-            return;
-        }
-
-        $notification->send();
-    }
-
     protected function describeFailure(object $import): string
     {
         if (! $this->countsRows($import)) {
@@ -406,5 +391,21 @@ trait HasExcelImportAction
         $modelConnection = $this->getTransactionConnection($import) ?? config('database.default');
 
         return $excelConnection === $modelConnection;
+    }
+
+    private function makeNotification(string $status, string $title, string $body): Notification
+    {
+        return Notification::make()->status($status)->title($title)->body($body);
+    }
+
+    private function sendNotification(Notification|Closure|null $customization, Notification $notification, array $injections): void
+    {
+        $notification = $this->evaluate($customization, ['notification' => $notification, ...$injections]) ?? $notification;
+
+        if (blank($notification->getTitle())) {
+            return;
+        }
+
+        $notification->send();
     }
 }

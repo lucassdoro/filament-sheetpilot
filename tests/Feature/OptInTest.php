@@ -11,13 +11,6 @@ use LucasDoro\SheetPilot\Tests\Fixtures\Models\Contact;
 use LucasDoro\SheetPilot\Tests\Fixtures\Models\Team;
 use LucasDoro\SheetPilot\Tests\Fixtures\RelationImportPage;
 
-afterEach(function () {
-    RelationImportPage::$allowCreate = true;
-    RelationImportPage::$authorizeCreate = false;
-    ImportPage::$resource = null;
-    ContactResource::$canCreate = true;
-});
-
 it('hides the action and refuses to run it when the resource cannot create records', function () {
     ImportPage::$resource = ContactResource::class;
     ContactResource::$canCreate = false;
