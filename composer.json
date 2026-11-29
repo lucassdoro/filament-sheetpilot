@@ -4,9 +4,12 @@
     "keywords": [
         "laravel",
         "filament",
+        "filament-plugin",
         "excel",
         "csv",
-        "import"
+        "spreadsheet",
+        "import",
+        "laravel-excel"
     ],
     "homepage": "https://github.com/lucassdoro/filament-sheetpilot",
     "license": "MIT",
@@ -16,6 +19,11 @@
             "homepage": "https://github.com/lucassdoro"
         }
     ],
+    "support": {
+        "issues": "https://github.com/lucassdoro/filament-sheetpilot/issues",
+        "source": "https://github.com/lucassdoro/filament-sheetpilot",
+        "security": "https://github.com/lucassdoro/filament-sheetpilot/security/policy"
+    },
     "require": {
         "php": "^8.2",
         "filament/filament": "^4.13|^5.0",

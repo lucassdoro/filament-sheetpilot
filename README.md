@@ -1,15 +1,49 @@
 # SheetPilot
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/lucassdoro/filament-sheetpilot.svg)](https://packagist.org/packages/lucassdoro/filament-sheetpilot)
 [![Tests](https://github.com/lucassdoro/filament-sheetpilot/actions/workflows/tests.yml/badge.svg)](https://github.com/lucassdoro/filament-sheetpilot/actions/workflows/tests.yml)
 [![Total Downloads](https://img.shields.io/packagist/dt/lucassdoro/filament-sheetpilot.svg)](https://packagist.org/packages/lucassdoro/filament-sheetpilot)
+[![License](https://img.shields.io/packagist/l/lucassdoro/filament-sheetpilot.svg)](LICENSE.md)
 
 Excel and CSV import action for Filament 4 and 5.
 
-SheetPilot keeps the public API of [`eightynine/filament-excel-import`](https://github.com/eightynine/filament-excel-import), so moving an existing panel over is mostly a namespace change. It runs on Laravel 11, 12 and 13.
+SheetPilot adds an import button to any Filament resource or relation manager. Users upload a spreadsheet, every row is validated, and the records are saved in one go. It keeps the public API of [`eightynine/filament-excel-import`](https://github.com/eightynine/filament-excel-import), so moving an existing panel over is mostly a namespace change.
+
+![Import modal](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/import-modal.png)
+
+## Features
+
+- Import `.xlsx`, `.xls` and `.csv` files from a resource page or a relation manager, including `BelongsToMany` pivot columns.
+- Validate the whole file before anything is saved, with errors grouped by message and spreadsheet row.
+- Stop an import from your own class with an error, warning, info or success message.
+- Offer a sample spreadsheet built from an array or hosted elsewhere.
+- Change every label and notification with Filament's own action methods or the translation files.
+- Opt in to create authorization, transactions on any connection and deleting the uploaded file.
+- Translations for English, Brazilian Portuguese, Simplified Chinese and Traditional Chinese.
+
+![Validation errors](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/validation-errors.png)
+
+## Requirements
+
+- PHP 8.2 or higher (8.3 for Laravel 13)
+- Laravel 11, 12 or 13
+- Filament 4.13 or higher, or Filament 5
+- [Laravel Excel](https://laravel-excel.com) 3.1, installed with the package
+
+## Installation
 
 ```bash
 composer require lucassdoro/filament-sheetpilot
 ```
+
+There is no install command and no migration. Publishing the config and the translations is optional:
+
+```bash
+php artisan vendor:publish --tag=sheetpilot-config
+php artisan vendor:publish --tag=sheetpilot-translations
+```
+
+## Quick start
 
 > **Security:** the default import saves each row with `Model::create()`, using the spreadsheet headers as attributes. A model with `$guarded = []` accepts any column the file brings. Use `$fillable` or `validateUsing()` to control what gets saved. See [Security](#security).
 
@@ -21,10 +55,16 @@ use LucasDoro\SheetPilot\ExcelImportAction;
 protected function getHeaderActions(): array
 {
     return [
-        ExcelImportAction::make(),
+        ExcelImportAction::make()
+            ->validateUsing([
+                'name' => 'required',
+                'email' => 'required|email',
+            ]),
     ];
 }
 ```
+
+The first row of the spreadsheet is the header. Each header becomes an attribute in snake case, so `E-mail Address` turns into `e_mail_address`.
 
 Use your own import class when the rows need more than `Model::create()`:
 
@@ -37,12 +77,15 @@ ExcelImportAction::make()
 
 - [Migrating from eightynine/filament-excel-import](#migrating-from-eightyninefilament-excel-import)
 - [Usage](#usage)
+- [Configuration](#configuration)
 - [Optional behavior](#optional-behavior)
 - [Errors and transactions](#errors-and-transactions)
+- [API reference](#api-reference)
 - [Testing](#testing)
 - [Compatibility](#compatibility)
 - [Known limits](#known-limits)
 - [Security](#security)
+- [Contributing](#contributing)
 
 ## Migrating from eightynine/filament-excel-import
 
@@ -307,6 +350,21 @@ public function table(Table $table): Table
 
 Rows are saved through the relationship of the owner record. `BelongsToMany` relationships fill pivot columns from the matching spreadsheet columns.
 
+## Configuration
+
+The config file has one option:
+
+```php
+// config/sheetpilot.php
+return [
+    'upload_disk' => null,
+];
+```
+
+`upload_disk` is the disk used for uploads when the action does not call `disk()`. When it is `null`, SheetPilot reads `excel-import.upload_disk` from the original package, then falls back to the default filesystem disk.
+
+Every message comes from `lang/vendor/sheetpilot/{locale}/sheetpilot.php` after publishing the translations. The package ships `en`, `pt_BR`, `zh_CN` and `zh_TW`. Laravel's own validation messages come from your application's language files.
+
 ## Optional behavior
 
 ```php
@@ -339,6 +397,74 @@ The import stopped at row 4. 2 rows were saved before the error. Call useTransac
 ```
 
 Use `useTransaction()` in that case. Errors from custom import classes show a generic message and are reported as well.
+
+## API reference
+
+All methods return the action, so they can be chained. Filament's own action methods (`label`, `icon`, `color`, `modal*`, `visible`, `authorize` and the rest) work as usual.
+
+**Import**
+
+| Method | Description |
+|---|---|
+| `use(?string $class = null, ...$attributes)` | Import class, and extra constructor arguments. Defaults to `DefaultImport` |
+| `validateUsing(array $rules)` | Laravel validation rules applied to every row before anything is saved |
+| `mutateBeforeValidationUsing(Closure $closure, bool $shouldRetainBeforeValidationMutation = false)` | Change each row before validation, and optionally keep the change for the import |
+| `mutateAfterValidationUsing(Closure $closure)` | Change each row right before it is saved |
+| `processCollectionUsing(Closure $closure)` | Handle the rows yourself. Receives the model class, the collection, the additional data and the after validation mutator |
+| `additionalData(array $data)` | Values merged into every row |
+| `customImportData(array $data)` | Values passed to the import class through `setCustomImportData()` |
+| `beforeImport(Closure $closure)` | Runs before the import with the form data, the Livewire component and the action |
+| `afterImport(Closure $closure)` | Runs after the rows are saved with the form data and the Livewire component |
+| `authorizeCreate()` | Hides and blocks the action when the user cannot create records |
+| `useTransaction(?string $connection = null)` | Wraps the import in a database transaction |
+| `deleteUploadedFile(bool $condition = true)` | Deletes the uploaded file after a successful import |
+
+**Upload field**
+
+| Method | Description |
+|---|---|
+| `uploadFieldLabel(string\|Closure\|null $label)` | Label of the upload field. Defaults to `Spreadsheet` |
+| `uploadField(Closure $closure)` | Receives the `FileUpload` component and returns it changed |
+| `beforeUploadField(array $fields)` | Form fields shown above the upload field |
+| `afterUploadField(array $fields)` | Form fields shown below the upload field |
+| `acceptedFileTypes(array $types)` | MIME types accepted by the browser |
+| `disk(string $disk)` | Disk for the upload |
+| `visibility(string\|Closure\|null $visibility)` | Visibility of the stored file. Defaults to `public` |
+| `storeFiles(bool $storeFiles)` | Store the upload on the disk instead of reading the temporary file. Defaults to `false` |
+
+**Sample file**
+
+| Method | Description |
+|---|---|
+| `sampleExcel(array $sampleData, ?string $fileName = null, ?string $exportClass = null, ?string $sampleButtonLabel = null, ?Closure $customiseActionUsing = null)` | Adds a button that downloads a spreadsheet built from the array |
+| `sampleFileExcel(string $url, ?string $sampleButtonLabel = null, ?Closure $customiseActionUsing = null)` | Adds a button that links to a hosted file |
+
+**Notifications**
+
+| Method | Closure arguments |
+|---|---|
+| `successNotificationTitle(string\|Closure\|null $title)` | |
+| `successNotification(Notification\|Closure\|null $notification)` | `$notification`, `$savedRows` |
+| `failureNotificationTitle(string\|Closure\|null $title)` | |
+| `failureNotificationBody(string\|Closure\|null $body)` | |
+| `failureNotification(Notification\|Closure\|null $notification)` | `$notification`, `$exception`, `$failedRow`, `$savedRows` |
+| `stoppedNotification(Notification\|Closure\|null $notification)` | `$notification`, `$type`, `$message` |
+
+Passing `null` to `successNotification()`, `failureNotification()` or `stoppedNotification()` turns that notification off.
+
+**Import classes**
+
+`DefaultImport` and `DefaultRelationshipImport` can be extended. `EnhancedDefaultImport` and `EnhancedDefaultRelationshipImport` add the `CanStopImport` methods.
+
+| Method | Description |
+|---|---|
+| `beforeCollection(Collection $collection)` | Runs once before the rows are saved |
+| `beforeCreateRecord(array $data, $row)` | Runs before each record is saved |
+| `afterCreateRecord(array $data, $row)` | Runs after each record is saved. The relationship import also receives the record |
+| `afterCollection(Collection $collection)` | Runs once after the rows are saved |
+| `stopImportWithError(string $message)`, `stopImportWithWarning()`, `stopImportWithInfo()`, `stopImportWithSuccess()` | Stops the import and shows a notification of that type |
+| `validateHeaders(array $expectedHeaders, Collection $collection)` | Stops the import when a header is missing |
+| `validateCustomCondition(bool $condition, string $errorMessage)` | Stops the import when the condition is false |
 
 ## Testing
 
@@ -386,7 +512,15 @@ Every combination in the table runs in CI.
 - The default import uses the spreadsheet headers as model attributes. Use `$fillable`, or validate the columns with `validateUsing()`, so a file cannot set columns such as `is_admin`.
 - The upload field blocks file paths sent by the browser, and the action only imports a file uploaded in the same request unless `storeFiles(true)` is on.
 - The uploaded file stays on the disk unless you use `deleteUploadedFile()` or keep `storeFiles(false)`, the default. Uploads are `public` by default, as in the original package. Pass `visibility('private')` when the disk is public.
-- Report security issues by email to the address on the maintainer's GitHub profile instead of opening an issue.
+- Report vulnerabilities privately as described in [SECURITY.md](.github/SECURITY.md). Do not open a public issue.
+
+## Contributing
+
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](.github/CONTRIBUTING.md) for how to run the tests and what a pull request needs.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## Credits
 
