@@ -10,7 +10,7 @@ use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
 class ValidationImport implements ToCollection, WithHeadingRow
 {
-    public const MAX_LISTED_ROWS = 50;
+    public const MAX_LISTED_ROWS = 5;
 
     public function __construct(
         public Closure $fail,

@@ -100,7 +100,7 @@ There is no `filament-excel-import:install` equivalent. SheetPilot has no migrat
 | `sampleExcel`, `sampleFileExcel`, `setSampleData`, `setSampleFileName`, `setSampleButtonLabel`, `setDefaultExportClass`, `downloadSampleExcelFile`, `setActionCustomisationClosure` | Same |
 | `action` | Only accepts `'importData'`, as before. Other values throw `InvalidArgumentException` |
 | `authorizeCreate`, `deleteUploadedFile`, `useTransaction` | New, opt-in |
-| Validation message | Says that no rows were saved and lists at most 50 rows |
+| Validation message | Says that no rows were saved and lists at most 5 rows |
 | Blank rows | Skipped instead of saved or validated |
 | File types | Only `.xlsx`, `.xls` and `.csv`, read with the matching reader |
 | Success notification | Says how many rows were imported, and warns when the file had none |

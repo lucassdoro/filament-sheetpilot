@@ -36,7 +36,7 @@ it('lists every invalid row and saves nothing', function (string $extension) {
     expect(Contact::count())->toBe(0);
 })->with(['csv', 'xlsx']);
 
-it('lists at most fifty invalid rows', function () {
+it('lists at most five invalid rows so the summary fits in the modal', function () {
     $rows = [['name', 'email']];
 
     for ($index = 1; $index <= 60; $index++) {
@@ -46,9 +46,9 @@ it('lists at most fifty invalid rows', function () {
     $errors = uploadErrors($rows);
 
     expect($errors)
-        ->toContain('Row 51 failed validation')
-        ->not->toContain('Row 52 failed validation')
-        ->toContain('And 10 more rows.');
+        ->toContain('Row 6 failed validation')
+        ->not->toContain('Row 7 failed validation')
+        ->toContain('And 55 more rows.');
 });
 
 it('counts row numbers as the spreadsheet shows them when a blank row sits in the middle', function () {

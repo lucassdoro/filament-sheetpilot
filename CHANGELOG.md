@@ -16,7 +16,7 @@ First release. Same public API as `eightynine/filament-excel-import` under the `
 ### Changed from eightynine/filament-excel-import
 
 - An error during the import shows a notification instead of an error page. For the default import it says the row where it stopped; for custom import classes the message is generic. The exception is still reported. Validation, authorization and Filament halt exceptions are not caught.
-- The validation message says that no rows were saved and lists at most 50 invalid rows.
+- The validation message says that no rows were saved and lists at most 5 invalid rows.
 - Blank rows are skipped.
 - Only `.xlsx`, `.xls` and `.csv` files are accepted, and each is read with the matching reader.
 - The success notification says how many rows were imported, and a file without rows shows a warning.
