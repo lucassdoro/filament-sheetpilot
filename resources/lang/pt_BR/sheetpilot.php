@@ -20,6 +20,9 @@ return [
     'import_rolled_back' => 'Nenhuma linha foi gravada.',
     'import_saved_rows' => '{0} Nenhuma linha foi gravada antes do erro.|{1} 1 linha foi gravada antes do erro.|[2,*] :count linhas foram gravadas antes do erro.',
     'use_transaction_hint' => 'Use useTransaction() na action para gravar todas as linhas ou nenhuma.',
+    'import_nothing_imported' => 'O arquivo não tem linhas para importar.',
+    'import_success_count' => '{1} 1 linha foi importada.|[2,*] :count linhas foram importadas.',
+    'unsupported_file_type' => 'Envie um arquivo .xlsx, .xls ou .csv.',
     'import_error' => 'Não foi possível importar o arquivo. O erro foi registrado no log da aplicação.',
 
     'file_empty_error' => 'O arquivo enviado está vazio ou não tem dados válidos.',

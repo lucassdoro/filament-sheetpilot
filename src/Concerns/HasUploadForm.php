@@ -3,16 +3,17 @@
 namespace LucasDoro\SheetPilot\Concerns;
 
 use Closure;
-use Filament\Forms\Components\Field;
 use Filament\Forms\Components\FileUpload;
+use Illuminate\Http\UploadedFile;
 use LucasDoro\SheetPilot\ValidationImport;
+use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 
 trait HasUploadForm
 {
-    protected ?array $beforeUploadFieldFormFields = null;
+    protected array $beforeUploadFieldFormFields = [];
 
-    protected ?array $afterUploadFieldFormFields = null;
+    protected array $afterUploadFieldFormFields = [];
 
     protected ?string $disk = null;
 
@@ -63,7 +64,7 @@ trait HasUploadForm
     public function beforeUploadField(array $fields): static
     {
         foreach ($fields as $field) {
-            $this->addField($field);
+            $this->beforeUploadFieldFormFields[] = $field;
         }
 
         return $this;
@@ -72,7 +73,7 @@ trait HasUploadForm
     public function afterUploadField(array $fields): static
     {
         foreach ($fields as $field) {
-            $this->addField($field, isAfterUpload: true);
+            $this->afterUploadFieldFormFields[] = $field;
         }
 
         return $this;
@@ -102,18 +103,41 @@ trait HasUploadForm
 
     public function validationRules(): array
     {
-        if (! $this->validate) {
-            return [];
-        }
-
         return [
             fn (): Closure => function (string $attribute, $value, Closure $fail) {
+                $readerType = static::readerTypeFor($value);
+
+                if (! $readerType) {
+                    $fail(__('sheetpilot::sheetpilot.unsupported_file_type'));
+
+                    return;
+                }
+
+                if (! $this->validate) {
+                    return;
+                }
+
                 Excel::import(
                     new ValidationImport($fail, $this->validationRules, $this->beforeValidationMutator),
                     $value,
+                    readerType: $readerType,
                 );
             },
         ];
+    }
+
+    public static function readerTypeFor(mixed $upload): ?string
+    {
+        $extension = $upload instanceof UploadedFile
+            ? $upload->getClientOriginalExtension()
+            : pathinfo((string) $upload, PATHINFO_EXTENSION);
+
+        return match (strtolower($extension)) {
+            'xlsx' => ExcelFormat::XLSX,
+            'xls' => ExcelFormat::XLS,
+            'csv' => ExcelFormat::CSV,
+            default => null,
+        };
     }
 
     protected function getDefaultForm(): array
@@ -123,13 +147,13 @@ trait HasUploadForm
             : $this->getUploadField();
 
         return [
-            ...($this->beforeUploadFieldFormFields ?? []),
+            ...$this->beforeUploadFieldFormFields,
             $uploadField,
-            ...($this->afterUploadFieldFormFields ?? []),
+            ...$this->afterUploadFieldFormFields,
         ];
     }
 
-    protected function getUploadField(): FileUpload
+    protected function getUploadField()
     {
         $fileUpload = FileUpload::make('upload')
             ->acceptedFileTypes($this->acceptedFileTypes)
@@ -140,8 +164,8 @@ trait HasUploadForm
 
                 return str($livewire->getTable()->getPluralModelLabel())->title().' '.__('sheetpilot::sheetpilot.excel_data');
             })
-            ->default(1)
             ->storeFiles($this->storeFiles)
+            ->preventFilePathTampering()
             ->disk(fn () => $this->getUploadDisk())
             ->visibility($this->visibility)
             ->rules($this->validationRules())
@@ -153,16 +177,5 @@ trait HasUploadForm
         }
 
         return $fileUpload->hintAction($this->getSampleExcelButton());
-    }
-
-    private function addField(Field $field, bool $isAfterUpload = false): void
-    {
-        if ($isAfterUpload) {
-            $this->afterUploadFieldFormFields[] = $field;
-
-            return;
-        }
-
-        $this->beforeUploadFieldFormFields[] = $field;
     }
 }

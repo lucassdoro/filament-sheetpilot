@@ -10,6 +10,10 @@ use Illuminate\Support\Collection;
 
 class DefaultRelationshipImport extends DefaultImport
 {
+    private ?array $pivotColumns = null;
+
+    private mixed $translatableContentDriver = null;
+
     public function __construct(
         public string $model,
         public array $attributes = [],
@@ -21,28 +25,14 @@ class DefaultRelationshipImport extends DefaultImport
         $this->additionalData = $additionalData;
     }
 
-    protected function callCollectionMethod(Collection $collection): mixed
+    protected function collectionMethodArguments(Collection $collection): array
     {
-        return call_user_func(
-            $this->collectionMethod,
-            $this->model,
-            $collection,
-            $this->additionalData,
-            $this->afterValidationMutator,
-            $this->relationship,
-            $this->table,
-        );
+        return [...parent::collectionMethodArguments($collection), $this->relationship, $this->table];
     }
 
     protected function createRecord(array $data): mixed
     {
-        $pivotData = [];
-
-        if ($this->relationship instanceof BelongsToMany) {
-            $pivotColumns = $this->relationship->getPivotColumns();
-            $pivotData = Arr::only($data, $pivotColumns);
-            $data = Arr::except($data, $pivotColumns);
-        }
+        [$data, $pivotData] = $this->splitPivotData($data);
 
         $record = $this->makeRecord($data);
 
@@ -61,19 +51,30 @@ class DefaultRelationshipImport extends DefaultImport
 
     protected function recordCreated(array $data, $row, mixed $record): void
     {
-        $this->afterCreateRecord($data, $row, $record);
+        $this->afterCreateRecord($this->splitPivotData($data)[0], $row, $record);
     }
 
     protected function afterCreateRecord(array $data, $row, $record = null): void {}
 
     protected function makeRecord(array $data): mixed
     {
-        $translatableContentDriver = $this->table?->getLivewire()->makeFilamentTranslatableContentDriver();
+        $this->translatableContentDriver ??= $this->table?->getLivewire()->makeFilamentTranslatableContentDriver() ?? false;
 
-        if ($translatableContentDriver) {
-            return $translatableContentDriver->makeRecord($this->model, $data);
+        if ($this->translatableContentDriver) {
+            return $this->translatableContentDriver->makeRecord($this->model, $data);
         }
 
         return (new $this->model)->fill($data);
+    }
+
+    private function splitPivotData(array $data): array
+    {
+        if (! $this->relationship instanceof BelongsToMany) {
+            return [$data, []];
+        }
+
+        $this->pivotColumns ??= $this->relationship->getPivotColumns();
+
+        return [Arr::except($data, $this->pivotColumns), Arr::only($data, $this->pivotColumns)];
     }
 }

@@ -19,9 +19,20 @@ class RelationImportPage extends Component implements HasActions, HasSchemas
 
     public Team $team;
 
+    public static bool $allowCreate = true;
+
+    public static bool $authorizeCreate = false;
+
     public function importAction(): ExcelImportRelationshipAction
     {
-        return ExcelImportRelationshipAction::make()->model(Contact::class);
+        $action = ExcelImportRelationshipAction::make()->model(Contact::class);
+
+        return static::$authorizeCreate ? $action->authorizeCreate() : $action;
+    }
+
+    protected function canCreate(): bool
+    {
+        return static::$allowCreate;
     }
 
     public function getOwnerRecord(): Team

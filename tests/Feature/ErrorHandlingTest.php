@@ -5,8 +5,10 @@ use Filament\Notifications\Notification;
 use Filament\Notifications\NotificationMailbox;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use LucasDoro\SheetPilot\ExcelImportAction;
+use LucasDoro\SheetPilot\Exceptions\ImportStoppedException;
 use LucasDoro\SheetPilot\Tests\Fixtures\FailingImport;
 use LucasDoro\SheetPilot\Tests\Fixtures\HeaderCheckingImport;
 use LucasDoro\SheetPilot\Tests\Fixtures\HookRecordingImport;
@@ -148,3 +150,22 @@ it('refuses to combine queued imports with useTransaction or deleteUploadedFile'
 
     runImport(contactRows(1));
 })->with(['useTransaction', 'deleteUploadedFile'])->throws(LogicException::class);
+
+it('lets validation errors from the import reach the form', function () {
+    ImportPage::$configureAction = fn (ExcelImportAction $action) => $action->processCollectionUsing(
+        fn () => throw ValidationException::withMessages(['upload' => 'Bad file']),
+    );
+
+    runImport(contactRows(1))->assertHasErrors();
+});
+
+it('turns a stop thrown by the after import hook into a notification', function () {
+    ImportPage::$configureAction = fn (ExcelImportAction $action) => $action->afterImport(
+        fn () => throw new ImportStoppedException('Synced with warnings', 'warning'),
+    );
+
+    runImport(contactRows(1))->assertActionMounted('import');
+
+    expect(lastNotification()->getBody())->toBe('Synced with warnings')
+        ->and(Contact::count())->toBe(1);
+});

@@ -4,6 +4,8 @@ namespace LucasDoro\SheetPilot\Concerns;
 
 use Closure;
 use Filament\Notifications\Notification;
+use Filament\Support\Exceptions\Cancel;
+use Filament\Support\Exceptions\Halt;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
@@ -66,11 +68,13 @@ trait HasExcelImportAction
     public function authorizeCreate(): static
     {
         return $this->authorize(function ($livewire): bool {
-            if (! method_exists($livewire, 'getResource')) {
-                return true;
+            if (method_exists($livewire, 'canCreate')) {
+                return (fn (): bool => $this->canCreate())->call($livewire);
             }
 
-            return $livewire::getResource()::canCreate();
+            $resource = method_exists($livewire, 'getResource') ? $livewire::getResource() : null;
+
+            return $resource ? $resource::canCreate() : false;
         });
     }
 
@@ -129,14 +133,14 @@ trait HasExcelImportAction
 
             $import = $this->configureImportObject($this->makeImportObject($livewire));
 
-            $this->ensureImportCanRun($import);
+            $this->ensureImportCanRun($import, $data['upload']);
 
             try {
                 $this->runImport($import, $data['upload']);
             } catch (ImportStoppedException $exception) {
                 $this->notifyImportStopped($exception);
                 $this->halt();
-            } catch (ValidationException|AuthorizationException $exception) {
+            } catch (ValidationException|AuthorizationException|Halt|Cancel $exception) {
                 throw $exception;
             } catch (Throwable $exception) {
                 report($exception);
@@ -144,19 +148,20 @@ trait HasExcelImportAction
                 $this->halt();
             }
 
-            if ($this->afterImportClosure) {
-                call_user_func($this->afterImportClosure, $data, $livewire);
+            try {
+                if ($this->afterImportClosure) {
+                    call_user_func($this->afterImportClosure, $data, $livewire);
+                }
+            } catch (ImportStoppedException $exception) {
+                $this->notifyImportStopped($exception);
+                $this->halt();
             }
 
             if ($this->shouldDeleteUploadedFile) {
                 $this->deleteUpload($data['upload']);
             }
 
-            Notification::make()
-                ->success()
-                ->title(__('sheetpilot::sheetpilot.import_success'))
-                ->body(__('sheetpilot::sheetpilot.import_success_message'))
-                ->send();
+            $this->notifyImportFinished($import);
 
             return true;
         };
@@ -187,8 +192,12 @@ trait HasExcelImportAction
         return $import;
     }
 
-    protected function ensureImportCanRun(object $import): void
+    protected function ensureImportCanRun(object $import, mixed $upload): void
     {
+        if (! $upload instanceof UploadedFile && ! $this->storeFiles) {
+            throw new AuthorizationException('The uploaded file is not a file uploaded in this request.');
+        }
+
         if (! $import instanceof ShouldQueue) {
             return;
         }
@@ -222,13 +231,15 @@ trait HasExcelImportAction
 
     protected function importFile(object $import, mixed $upload): void
     {
-        if ($upload instanceof UploadedFile) {
-            Excel::import($import, $upload);
+        $readerType = static::readerTypeFor($upload);
 
-            return;
+        if (! $readerType) {
+            throw new ImportStoppedException(__('sheetpilot::sheetpilot.unsupported_file_type'));
         }
 
-        Excel::import($import, $upload, $this->getUploadDisk());
+        $disk = $upload instanceof UploadedFile ? null : $this->getUploadDisk();
+
+        Excel::import($import, $upload, $disk, $readerType);
     }
 
     protected function deleteUpload(mixed $upload): void
@@ -266,30 +277,59 @@ trait HasExcelImportAction
             default => ['danger', 'import_failed'],
         };
 
-        Notification::make()
-            ->status($status)
-            ->title(__("sheetpilot::sheetpilot.{$title}"))
-            ->body($exception->getUserMessage())
-            ->send();
+        $this->notify($status, $title, $exception->getUserMessage());
+    }
+
+    protected function notifyImportFinished(object $import): void
+    {
+        if (! $this->countsRows($import)) {
+            $this->notify('success', 'import_success', __('sheetpilot::sheetpilot.import_success_message'));
+
+            return;
+        }
+
+        $savedRows = $import->savedRows();
+
+        if ($savedRows === 0) {
+            $this->notify('warning', 'import_warning', __('sheetpilot::sheetpilot.import_nothing_imported'));
+
+            return;
+        }
+
+        $this->notify('success', 'import_success', trans_choice('sheetpilot::sheetpilot.import_success_count', $savedRows, ['count' => $savedRows]));
+    }
+
+    protected function countsRows(object $import): bool
+    {
+        return $import instanceof DefaultImport && ! $import->hasCollectionMethod();
     }
 
     protected function notifyImportFailed(object $import): void
     {
-        Notification::make()
-            ->danger()
-            ->title(__('sheetpilot::sheetpilot.import_failed'))
-            ->body($this->describeFailure($import))
-            ->persistent()
-            ->send();
+        $this->notify('danger', 'import_failed', $this->describeFailure($import), persistent: true);
+    }
+
+    private function notify(string $status, string $titleKey, string $body, bool $persistent = false): void
+    {
+        $notification = Notification::make()
+            ->status($status)
+            ->title(__("sheetpilot::sheetpilot.{$titleKey}"))
+            ->body($body);
+
+        if ($persistent) {
+            $notification->persistent();
+        }
+
+        $notification->send();
     }
 
     protected function describeFailure(object $import): string
     {
-        if (! $import instanceof DefaultImport || $import->hasCollectionMethod()) {
+        if (! $this->countsRows($import)) {
             return __('sheetpilot::sheetpilot.import_error');
         }
 
-        $stoppedAtRow = __('sheetpilot::sheetpilot.import_stopped_at_row', ['row' => $import->savedRows() + 2]);
+        $stoppedAtRow = __('sheetpilot::sheetpilot.import_stopped_at_row', ['row' => $import->currentRow()]);
 
         if ($this->importWasRolledBack($import)) {
             return $stoppedAtRow.' '.__('sheetpilot::sheetpilot.import_rolled_back');

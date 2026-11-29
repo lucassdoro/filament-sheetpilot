@@ -18,7 +18,9 @@ class SheetPilotServiceProvider extends PackageServiceProvider
 
     public function packageBooted(): void
     {
-        if (blank(config('excel-import.upload_disk')) || filled(config('sheetpilot.upload_disk'))) {
+        $readsLegacyDisk = filled(config('excel-import.upload_disk')) && blank(config('sheetpilot.upload_disk'));
+
+        if (! $this->app->runningInConsole() || ! $readsLegacyDisk) {
             return;
         }
 

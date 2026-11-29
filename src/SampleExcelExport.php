@@ -2,7 +2,6 @@
 
 namespace LucasDoro\SheetPilot;
 
-use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 
@@ -12,7 +11,7 @@ class SampleExcelExport implements FromCollection, WithHeadings
         public array $data,
     ) {}
 
-    public function collection(): Collection
+    public function collection()
     {
         return collect($this->data);
     }

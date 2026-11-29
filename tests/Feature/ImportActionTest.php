@@ -1,6 +1,7 @@
 <?php
 
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Livewire\Livewire;
 use LucasDoro\SheetPilot\ExcelImportAction;
@@ -148,4 +149,29 @@ it('resolves the upload disk from the action, the new config, the old config and
     expect(ExcelImportAction::make()->getUploadDisk())->toBe('new-disk');
 
     expect(ExcelImportAction::make()->disk('action-disk')->getUploadDisk())->toBe('action-disk');
+});
+
+it('says how many rows were imported', function () {
+    Livewire::test(ImportPage::class)
+        ->callAction('import', data: ['upload' => spreadsheet(contactRows(3))])
+        ->assertNotified(Notification::make()
+            ->success()
+            ->title('Import complete')
+            ->body('3 rows were imported.'));
+});
+
+it('warns when the file has no rows', function () {
+    Livewire::test(ImportPage::class)
+        ->callAction('import', data: ['upload' => spreadsheet([['name', 'email']])])
+        ->assertNotified(Notification::make()
+            ->warning()
+            ->title('Import warning')
+            ->body('The file has no rows to import.'));
+});
+
+it('skips blank rows when importing', function () {
+    Livewire::test(ImportPage::class)
+        ->callAction('import', data: ['upload' => spreadsheet([['name', 'email'], ['Ana', 'ana@example.com'], ['', ''], ['Bia', 'bia@example.com']])]);
+
+    expect(Contact::count())->toBe(2);
 });

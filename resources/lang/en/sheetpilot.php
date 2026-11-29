@@ -20,6 +20,9 @@ return [
     'import_rolled_back' => 'No rows were saved.',
     'import_saved_rows' => '{0} No rows were saved before the error.|{1} 1 row was saved before the error.|[2,*] :count rows were saved before the error.',
     'use_transaction_hint' => 'Call useTransaction() on the action to save all rows or none.',
+    'import_nothing_imported' => 'The file has no rows to import.',
+    'import_success_count' => '{1} 1 row was imported.|[2,*] :count rows were imported.',
+    'unsupported_file_type' => 'Upload an .xlsx, .xls or .csv file.',
     'import_error' => 'The file could not be imported. The error was reported to the application log.',
 
     'file_empty_error' => 'The uploaded file is empty or has no valid data.',

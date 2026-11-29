@@ -33,13 +33,7 @@ trait CanStopImport
             $this->stopImportWithError(__('sheetpilot::sheetpilot.file_empty_error'));
         }
 
-        $firstRow = $collection->first();
-
-        if (! $firstRow) {
-            $this->stopImportWithError(__('sheetpilot::sheetpilot.header_read_error'));
-        }
-
-        $missingHeaders = array_diff($expectedHeaders, array_keys($firstRow->toArray()));
+        $missingHeaders = array_diff($expectedHeaders, $collection->first()->keys()->all());
 
         if ($missingHeaders === []) {
             return;

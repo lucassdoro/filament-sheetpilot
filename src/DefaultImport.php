@@ -19,6 +19,8 @@ class DefaultImport implements ToCollection, WithHeadingRow
 
     protected int $savedRows = 0;
 
+    protected int $currentRow = 1;
+
     public function __construct(
         public string $model,
         public array $attributes = [],
@@ -54,18 +56,38 @@ class DefaultImport implements ToCollection, WithHeadingRow
         return $this->savedRows;
     }
 
+    public function currentRow(): int
+    {
+        return $this->currentRow;
+    }
+
     public function collection(Collection $collection)
     {
         $this->beforeCollection($collection);
 
-        if ($this->collectionMethod) {
-            $collection = $this->callCollectionMethod($collection);
-            $this->afterCollection($collection);
+        $collection = $this->collectionMethod
+            ? $this->callCollectionMethod($collection)
+            : $this->importRows($collection);
 
-            return $collection;
-        }
+        $this->afterCollection($collection);
 
-        foreach ($collection as $row) {
+        return $collection;
+    }
+
+    public static function isEmptyRow(Collection $row): bool
+    {
+        return $row->every(fn ($value) => blank($value));
+    }
+
+    protected function importRows(Collection $collection): Collection
+    {
+        foreach ($collection as $index => $row) {
+            $this->currentRow = $index + 2;
+
+            if (static::isEmptyRow($row)) {
+                continue;
+            }
+
             $data = $this->prepareRow($row->toArray());
 
             $this->beforeCreateRecord($data, $row);
@@ -74,20 +96,17 @@ class DefaultImport implements ToCollection, WithHeadingRow
             $this->recordCreated($data, $row, $record);
         }
 
-        $this->afterCollection($collection);
-
         return $collection;
     }
 
     protected function callCollectionMethod(Collection $collection): mixed
     {
-        return call_user_func(
-            $this->collectionMethod,
-            $this->model,
-            $collection,
-            $this->additionalData,
-            $this->afterValidationMutator,
-        );
+        return call_user_func($this->collectionMethod, ...$this->collectionMethodArguments($collection));
+    }
+
+    protected function collectionMethodArguments(Collection $collection): array
+    {
+        return [$this->model, $collection, $this->additionalData, $this->afterValidationMutator];
     }
 
     protected function prepareRow(array $data): array

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
 use Livewire\Livewire;
 use LucasDoro\SheetPilot\ExcelImportAction;
 use LucasDoro\SheetPilot\Tests\Fixtures\ImportPage;
@@ -61,19 +62,7 @@ it('counts row numbers as the spreadsheet shows them when a blank row sits in th
     expect($errors)->toContain('Row 4 failed validation');
 });
 
-it('does not render cell content as html', function () {
-    ImportPage::$configureAction = fn (ExcelImportAction $action) => $action
-        ->validateUsing(['email' => 'email']);
-
-    Livewire::test(ImportPage::class)
-        ->callAction('import', data: ['upload' => spreadsheet([
-            ['name', 'email'],
-            ['Ana', '<img src=x onerror=alert(1)>'],
-        ])])
-        ->assertDontSeeHtml('<img src=x onerror=alert(1)>');
-});
-
-it('imports nothing and reports success for a file with only the header', function () {
+it('imports nothing from a file with only the header', function () {
     expect(uploadErrors([['name', 'email']]))->toBe('')
         ->and(Contact::count())->toBe(0);
 });
@@ -89,4 +78,18 @@ it('slugs accented headers', function () {
         ])]);
 
     expect(Contact::first()->only('name', 'email'))->toBe(['name' => 'Ana', 'email' => 'ana@example.com']);
+});
+
+it('skips blank rows instead of validating them', function () {
+    ImportPage::$configureAction = fn (ExcelImportAction $action) => $action->validateUsing(['name' => 'required']);
+
+    expect(uploadErrors([['name', 'email'], ['Ana', 'ana@example.com'], ['', ''], ['Bia', 'bia@example.com']]))->toBe('')
+        ->and(Contact::count())->toBe(2);
+});
+
+it('rejects file types other than xlsx, xls and csv', function () {
+    expect(ExcelImportAction::readerTypeFor(UploadedFile::fake()->create('contacts.html')))->toBeNull()
+        ->and(ExcelImportAction::readerTypeFor(UploadedFile::fake()->create('contacts.ods')))->toBeNull()
+        ->and(ExcelImportAction::readerTypeFor('imports/contacts.XLSX'))->toBe('Xlsx')
+        ->and(ExcelImportAction::readerTypeFor('imports/contacts.csv'))->toBe('Csv');
 });

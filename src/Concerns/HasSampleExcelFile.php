@@ -82,7 +82,7 @@ trait HasSampleExcelFile
         $this->actionCustomisationClosure = $customiseActionUsing;
     }
 
-    protected function getSampleExcelButton(): Action
+    protected function getSampleExcelButton()
     {
         $action = Action::make('downloadSampleExcelFile')
             ->label($this->sampleButtonLabel ?: __('sheetpilot::sheetpilot.download_sample_excel_file'));

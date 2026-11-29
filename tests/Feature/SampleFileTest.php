@@ -24,8 +24,6 @@ it('downloads the sample data as a spreadsheet', function () {
 });
 
 it('wraps a single sample row in a list', function () {
-    $export = new SampleExcelExport([]);
-
     $action = ExcelImportAction::make();
     $action->setSampleData(['name' => 'Ana']);
     $action->setDefaultExportClass(SampleExcelExport::class);

@@ -8,15 +8,19 @@ First release. Same public API as `eightynine/filament-excel-import` under the `
 
 ### Added
 
-- `authorizeCreate()` hides the action and blocks it on the server when the resource's `canCreate()` returns false.
+- `authorizeCreate()` hides the action and blocks it on the server when creating is not allowed, using the relation manager's or the resource's `canCreate()`.
 - `deleteUploadedFile()` removes the uploaded spreadsheet after a successful import.
 - `useTransaction(?string $connection = null)` wraps the import in a transaction on the model's connection.
 - Portuguese (`pt_BR`) translations.
 
 ### Changed from eightynine/filament-excel-import
 
-- A database error during the default import shows a notification with the row where it stopped instead of an error page. The exception is still reported.
+- An error during the import shows a notification instead of an error page. For the default import it says the row where it stopped; for custom import classes the message is generic. The exception is still reported. Validation, authorization and Filament halt exceptions are not caught.
 - The validation message says that no rows were saved and lists at most 50 invalid rows.
+- Blank rows are skipped.
+- Only `.xlsx`, `.xls` and `.csv` files are accepted, and each is read with the matching reader.
+- The success notification says how many rows were imported, and a file without rows shows a warning.
 - The upload disk falls back to `excel-import.upload_disk` when `sheetpilot.upload_disk` is not set.
 - The relationship action sends the same notifications as the main action.
+- The upload field blocks file paths sent by the browser, and the action only imports files uploaded in the same request unless `storeFiles(true)` is used.
 - `action()` throws `InvalidArgumentException` with the value it received.

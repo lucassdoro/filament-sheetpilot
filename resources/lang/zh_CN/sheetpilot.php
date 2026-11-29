@@ -20,6 +20,9 @@ return [
     'import_rolled_back' => '没有保存任何行。',
     'import_saved_rows' => '{0} 出错前没有保存任何行。|[1,*] 出错前已保存 :count 行。',
     'use_transaction_hint' => '在操作上调用 useTransaction() 可以全部保存或全部不保存。',
+    'import_nothing_imported' => '文件中没有可导入的行。',
+    'import_success_count' => '已导入 :count 行。',
+    'unsupported_file_type' => '请上传 .xlsx、.xls 或 .csv 文件。',
     'import_error' => '无法导入该文件。错误已记录到应用日志。',
 
     'file_empty_error' => '上传的文件为空或没有有效数据。',

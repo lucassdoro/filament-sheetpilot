@@ -101,6 +101,9 @@ There is no `filament-excel-import:install` equivalent. SheetPilot has no migrat
 | `action` | Only accepts `'importData'`, as before. Other values throw `InvalidArgumentException` |
 | `authorizeCreate`, `deleteUploadedFile`, `useTransaction` | New, opt-in |
 | Validation message | Says that no rows were saved and lists at most 50 rows |
+| Blank rows | Skipped instead of saved or validated |
+| File types | Only `.xlsx`, `.xls` and `.csv`, read with the matching reader |
+| Success notification | Says how many rows were imported, and warns when the file had none |
 | Database error during the default import | Shows a notification instead of an error page |
 | `load_stylesheet` config | Removed. SheetPilot ships no CSS |
 
@@ -274,7 +277,7 @@ ExcelImportAction::make()
     ->useTransaction();
 ```
 
-- `authorizeCreate()` hides the action, and refuses to run it on the server, when the resource's `canCreate()` returns false.
+- `authorizeCreate()` hides the action, and refuses to run it on the server, when creating is not allowed. Relation managers use their own `canCreate()`, pages use the resource's, and the action stays hidden when neither exists.
 - `deleteUploadedFile()` deletes the uploaded spreadsheet after a successful import.
 - `useTransaction(?string $connection = null)` wraps the import in a transaction on the model's connection, or on the connection you pass.
 
@@ -336,10 +339,13 @@ Every combination in the table runs in CI.
 - Uploading the same file twice saves the rows twice. Use a unique index and `processCollectionUsing()` with `updateOrCreate()` if that matters.
 - The default import does not go through the panel's tenancy. In a tenant panel, pass the tenant with `additionalData()`.
 - Row numbers in messages assume the header is on the first row.
+- Formulas are imported as their text (`=SUM(...)`) and dates as Excel serial numbers. Convert them with `mutateAfterValidationUsing()`.
+- `HasManyThrough` relationships save records without linking them to the owner, as in the original package.
 
 ## Security
 
 - The default import uses the spreadsheet headers as model attributes. Use `$fillable`, or validate the columns with `validateUsing()`, so a file cannot set columns such as `is_admin`.
+- The upload field blocks file paths sent by the browser, and the action only imports a file uploaded in the same request unless `storeFiles(true)` is on.
 - The uploaded file stays on the disk unless you use `deleteUploadedFile()` or keep `storeFiles(false)`, the default. Uploads are `public` by default, as in the original package. Pass `visibility('private')` when the disk is public.
 - Report security issues by email to the address on the maintainer's GitHub profile instead of opening an issue.
 

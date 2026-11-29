@@ -20,6 +20,9 @@ return [
     'import_rolled_back' => '沒有儲存任何列。',
     'import_saved_rows' => '{0} 發生錯誤前沒有儲存任何列。|[1,*] 發生錯誤前已儲存 :count 列。',
     'use_transaction_hint' => '在動作上呼叫 useTransaction() 可以全部儲存或全部不儲存。',
+    'import_nothing_imported' => '檔案中沒有可匯入的列。',
+    'import_success_count' => '已匯入 :count 列。',
+    'unsupported_file_type' => '請上傳 .xlsx、.xls 或 .csv 檔案。',
     'import_error' => '無法匯入該檔案。錯誤已記錄到應用程式日誌。',
 
     'file_empty_error' => '上傳的檔案是空的或沒有有效資料。',
