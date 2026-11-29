@@ -331,7 +331,7 @@ Every combination in the table runs in CI.
 
 ## Known limits
 
-- The import runs during the request. Large files can hit `max_execution_time` or the memory limit. For big files, use your own import class with Laravel Excel's `ShouldQueue` and `WithChunkReading`.
+- The import runs during the request. Large files can hit `max_execution_time` or the memory limit. As a reference, a 5,000-row, 10-column XLSX with validation took about 23 seconds and 122 MB of memory on a laptop with SQLite. For big files, use your own import class with Laravel Excel's `ShouldQueue` and `WithChunkReading`.
 - There is no limit on the number of rows.
 - Uploading the same file twice saves the rows twice. Use a unique index and `processCollectionUsing()` with `updateOrCreate()` if that matters.
 - The default import does not go through the panel's tenancy. In a tenant panel, pass the tenant with `additionalData()`.
