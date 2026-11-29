@@ -14,6 +14,8 @@ use Filament\Support\SupportServiceProvider;
 use Filament\Tables\TablesServiceProvider;
 use Filament\Widgets\WidgetsServiceProvider;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\ParallelTesting;
 use Illuminate\Support\Facades\Schema;
 use Livewire\LivewireServiceProvider;
 use LucasDoro\SheetPilot\SheetPilotServiceProvider;
@@ -90,5 +92,9 @@ class TestCase extends Orchestra
             'password' => env('DB_PASSWORD', ''),
             'prefix' => '',
         ]);
+
+        $compiledViews = sys_get_temp_dir().'/sheetpilot-views-'.(ParallelTesting::token() ?: 'serial');
+        File::ensureDirectoryExists($compiledViews);
+        $app['config']->set('view.compiled', $compiledViews);
     }
 }
