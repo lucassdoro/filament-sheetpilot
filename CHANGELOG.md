@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-## 1.0.0 - Unreleased
+## 1.0.0 - 2026-11-29
 
 First release. Same public API as `eightynine/filament-excel-import` under the `LucasDoro\SheetPilot` namespace, for Filament 4 and 5 on Laravel 11, 12 and 13.
 
@@ -28,3 +28,10 @@ First release. Same public API as `eightynine/filament-excel-import` under the `
 - The relationship action sends the same notifications as the main action.
 - The upload field blocks file paths sent by the browser, and the action only imports files uploaded in the same request unless `storeFiles(true)` is used.
 - `action()` throws `InvalidArgumentException` with the value it received.
+
+### Removed from eightynine/filament-excel-import
+
+- The `load_stylesheet` config option. SheetPilot ships no CSS.
+- The `filament-excel-import:install` command. There is nothing to install.
+- The published stubs.
+- `EightyNine\ExcelImport\Facades\ExcelImportAction` and `EightyNine\ExcelImport\Testing\TestsExcelImportAction`, which had no behavior.

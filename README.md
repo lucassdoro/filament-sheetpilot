@@ -7,7 +7,7 @@
 
 Excel and CSV import action for Filament 4 and 5.
 
-SheetPilot adds an import button to any Filament resource or relation manager. Users upload a spreadsheet, every row is validated, and the records are saved in one go. It keeps the public API of [`eightynine/filament-excel-import`](https://github.com/eightynine/filament-excel-import), so moving an existing panel over is mostly a namespace change.
+SheetPilot adds an import button to any Filament resource or relation manager. Users upload a spreadsheet, the rows can be validated before anything is saved, and each row becomes a record. It keeps the public API of [`eightynine/filament-excel-import`](https://github.com/eightynine/filament-excel-import), so moving an existing panel over is mostly a namespace change.
 
 ![Import modal](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/import-modal.png)
 
@@ -18,7 +18,7 @@ SheetPilot adds an import button to any Filament resource or relation manager. U
 - Stop an import from your own class with an error, warning, info or success message.
 - Offer a sample spreadsheet built from an array or hosted elsewhere.
 - Change every label and notification with Filament's own action methods or the translation files.
-- Opt in to create authorization, transactions on any connection and deleting the uploaded file.
+- Optional create authorization, database transactions on any connection, and deleting the upload after the import.
 - Translations for English, Brazilian Portuguese, Simplified Chinese and Traditional Chinese.
 
 ![Validation errors](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/validation-errors.png)
@@ -198,7 +198,7 @@ ExcelImportAction::make()
 
 ### Custom import classes
 
-Any Laravel Excel import class works. The constructor receives the model class, the extra arguments given to `use()` and the additional data:
+Any Laravel Excel import class works. The constructor receives the model class, the extra `use()` arguments as an array and the additional data:
 
 ```php
 ExcelImportAction::make()
@@ -492,8 +492,8 @@ it('imports contacts', function () {
 
 | | Laravel 11 | Laravel 12 | Laravel 13 |
 |---|---|---|---|
-| Filament 4 | PHP 8.2 - 8.4 | PHP 8.2 - 8.4 | PHP 8.3 - 8.4 |
-| Filament 5 | PHP 8.2 - 8.4 | PHP 8.2 - 8.4 | PHP 8.3 - 8.4 |
+| Filament 4 | PHP 8.2 - 8.4 | PHP 8.2 - 8.5 | PHP 8.3 - 8.5 |
+| Filament 5 | PHP 8.2 - 8.4 | PHP 8.2 - 8.5 | PHP 8.3 - 8.5 |
 
 Every combination in the table runs in CI.
 
@@ -511,7 +511,7 @@ Every combination in the table runs in CI.
 
 - The default import uses the spreadsheet headers as model attributes. Use `$fillable`, or validate the columns with `validateUsing()`, so a file cannot set columns such as `is_admin`.
 - The upload field blocks file paths sent by the browser, and the action only imports a file uploaded in the same request unless `storeFiles(true)` is on.
-- The uploaded file stays on the disk unless you use `deleteUploadedFile()` or keep `storeFiles(false)`, the default. Uploads are `public` by default, as in the original package. Pass `visibility('private')` when the disk is public.
+- With `storeFiles(true)`, the uploaded file stays on the disk until you call `deleteUploadedFile()`. With the default `storeFiles(false)`, Livewire's temporary upload is read and Livewire cleans it up. Uploads are `public` by default, as in the original package. Pass `visibility('private')` when the disk is public.
 - Report vulnerabilities privately as described in [SECURITY.md](.github/SECURITY.md). Do not open a public issue.
 
 ## Contributing

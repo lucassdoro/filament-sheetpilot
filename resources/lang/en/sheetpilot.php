@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'import_action_heading' => 'Import Excel',
+    'import_action_heading' => 'Import spreadsheet',
     'import_action_description' => 'Import data into the database from an Excel or CSV file',
     'excel_data' => 'Spreadsheet',
     'download_sample_excel_file' => 'Download sample file',
@@ -27,5 +27,5 @@ return [
 
     'file_empty_error' => 'The uploaded file is empty or has no valid data.',
     'header_read_error' => 'Unable to read the header row from the uploaded file.',
-    'missing_headers_error' => 'Missing required headers: :missing. Expected headers: :expected',
+    'missing_headers_error' => 'Missing required headers: :missing. Expected headers: :expected.',
 ];

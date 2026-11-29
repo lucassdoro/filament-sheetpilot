@@ -1,9 +1,6 @@
 <?php
 
-use Filament\Notifications\Livewire\Notifications;
 use Filament\Notifications\Notification;
-use Filament\Notifications\NotificationMailbox;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Exceptions;
 use Livewire\Livewire;
 use LucasDoro\SheetPilot\ExcelImportAction;
@@ -17,22 +14,6 @@ function importWith(Closure $configure, array $rows)
 
     return Livewire::test(ImportPage::class)
         ->callAction('import', data: ['upload' => spreadsheet($rows)]);
-}
-
-function sentNotifications(): Collection
-{
-    if (class_exists(NotificationMailbox::class)) {
-        app(NotificationMailbox::class)->flush();
-    }
-
-    $notifications = new Notifications;
-    $notifications->mount();
-
-    if (method_exists($notifications, 'pullNotifications')) {
-        $notifications->pullNotifications();
-    }
-
-    return collect($notifications->notifications);
 }
 
 it('uses the success notification title set on the action', function () {

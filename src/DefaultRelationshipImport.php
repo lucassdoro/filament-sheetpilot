@@ -2,6 +2,7 @@
 
 namespace LucasDoro\SheetPilot;
 
+use Filament\Support\Contracts\TranslatableContentDriver;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
@@ -12,7 +13,7 @@ class DefaultRelationshipImport extends DefaultImport
 {
     private ?array $pivotColumns = null;
 
-    private mixed $translatableContentDriver = null;
+    private ?TranslatableContentDriver $translatableContentDriver;
 
     public function __construct(
         public string $model,
@@ -23,6 +24,7 @@ class DefaultRelationshipImport extends DefaultImport
         public ?Table $table = null,
     ) {
         $this->additionalData = $additionalData;
+        $this->translatableContentDriver = $table?->getLivewire()->makeFilamentTranslatableContentDriver();
     }
 
     protected function collectionMethodArguments(Collection $collection): array
@@ -58,8 +60,6 @@ class DefaultRelationshipImport extends DefaultImport
 
     protected function makeRecord(array $data): mixed
     {
-        $this->translatableContentDriver ??= $this->table?->getLivewire()->makeFilamentTranslatableContentDriver() ?? false;
-
         if ($this->translatableContentDriver) {
             return $this->translatableContentDriver->makeRecord($this->model, $data);
         }

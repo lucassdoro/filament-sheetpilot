@@ -31,8 +31,6 @@ trait HasUploadForm
 
     protected array $validationRules = [];
 
-    protected bool $validate = false;
-
     public function mutateBeforeValidationUsing(Closure $closure, $shouldRetainBeforeValidationMutation = false): static
     {
         $this->beforeValidationMutator = $closure;
@@ -51,7 +49,6 @@ trait HasUploadForm
     public function validateUsing(array $rules): static
     {
         $this->validationRules = $rules;
-        $this->validate = true;
 
         return $this;
     }
@@ -112,27 +109,28 @@ trait HasUploadForm
 
     public function validationRules(): array
     {
-        return [
-            fn (): Closure => function (string $attribute, $value, Closure $fail) {
-                $readerType = static::readerTypeFor($value);
+        return [fn (): Closure => $this->validateUploadedFile(...)];
+    }
 
-                if (! $readerType) {
-                    $fail(__('sheetpilot::sheetpilot.unsupported_file_type'));
+    protected function validateUploadedFile(string $attribute, mixed $value, Closure $fail): void
+    {
+        $readerType = static::readerTypeFor($value);
 
-                    return;
-                }
+        if (! $readerType) {
+            $fail(__('sheetpilot::sheetpilot.unsupported_file_type'));
 
-                if (! $this->validate) {
-                    return;
-                }
+            return;
+        }
 
-                Excel::import(
-                    new ValidationImport($fail, $this->validationRules, $this->beforeValidationMutator),
-                    $value,
-                    readerType: $readerType,
-                );
-            },
-        ];
+        if ($this->validationRules === []) {
+            return;
+        }
+
+        Excel::import(
+            new ValidationImport($fail, $this->validationRules, $this->beforeValidationMutator),
+            $value,
+            readerType: $readerType,
+        );
     }
 
     public static function readerTypeFor(mixed $upload): ?string
@@ -172,7 +170,6 @@ trait HasUploadForm
             ->disk(fn () => $this->getUploadDisk())
             ->visibility($this->visibility)
             ->rules($this->validationRules())
-            ->columns()
             ->required();
 
         if (blank($this->sampleData)) {
