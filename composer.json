@@ -1,0 +1,62 @@
+{
+    "name": "lucassdoro/filament-sheetpilot",
+    "description": "Excel and CSV import action for Filament, compatible with the eightynine/filament-excel-import API.",
+    "keywords": [
+        "laravel",
+        "filament",
+        "excel",
+        "csv",
+        "import"
+    ],
+    "homepage": "https://github.com/lucassdoro/filament-sheetpilot",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Lucas Dóro",
+            "homepage": "https://github.com/lucassdoro"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "filament/filament": "^4.0|^5.0",
+        "illuminate/contracts": "^11.28|^12.0|^13.0",
+        "maatwebsite/excel": "^3.1.68",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LucasDoro\\SheetPilot\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LucasDoro\\SheetPilot\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest",
+        "analyse": "vendor/bin/phpstan analyse",
+        "format": "vendor/bin/pint"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "LucasDoro\\SheetPilot\\SheetPilotServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

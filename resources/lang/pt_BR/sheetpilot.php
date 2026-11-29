@@ -1,0 +1,28 @@
+<?php
+
+return [
+    'import_action_heading' => 'Importar planilha',
+    'import_action_description' => 'Importar dados para o banco a partir de um arquivo Excel ou CSV',
+    'excel_data' => 'Planilha',
+    'download_sample_excel_file' => 'Baixar arquivo de exemplo',
+
+    'import_failed' => 'Falha na importação',
+    'import_warning' => 'Aviso da importação',
+    'import_information' => 'Informação da importação',
+    'import_success' => 'Importação concluída',
+    'import_success_message' => 'O arquivo foi importado com sucesso.',
+
+    'validation_failed' => 'A linha :row não passou na validação: :messages',
+    'validation_nothing_saved' => 'Nenhuma linha foi gravada. Corrija as linhas abaixo e envie o arquivo de novo.',
+    'validation_more_rows' => '{1} E mais 1 linha.|[2,*] E mais :count linhas.',
+
+    'import_stopped_at_row' => 'A importação parou na linha :row.',
+    'import_rolled_back' => 'Nenhuma linha foi gravada.',
+    'import_saved_rows' => '{0} Nenhuma linha foi gravada antes do erro.|{1} 1 linha foi gravada antes do erro.|[2,*] :count linhas foram gravadas antes do erro.',
+    'use_transaction_hint' => 'Use useTransaction() na action para gravar todas as linhas ou nenhuma.',
+    'import_error' => 'Não foi possível importar o arquivo. O erro foi registrado no log da aplicação.',
+
+    'file_empty_error' => 'O arquivo enviado está vazio ou não tem dados válidos.',
+    'header_read_error' => 'Não foi possível ler o cabeçalho do arquivo enviado.',
+    'missing_headers_error' => 'Faltam colunas obrigatórias: :missing. Colunas esperadas: :expected',
+];

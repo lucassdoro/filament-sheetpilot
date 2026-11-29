@@ -1,0 +1,288 @@
+{
+    "Concerns\\BelongsToTable": {
+        "kind": "trait",
+        "public_methods": {
+            "table": [
+                "table"
+            ]
+        }
+    },
+    "Concerns\\CanCustomiseActionSetup": {
+        "kind": "trait",
+        "public_methods": {
+            "acceptedFileTypes": [
+                "types"
+            ],
+            "storeFiles": [
+                "storeFiles"
+            ]
+        }
+    },
+    "Concerns\\HasCustomCollectionMethod": {
+        "kind": "trait",
+        "public_methods": {
+            "processCollectionUsing": [
+                "closure"
+            ]
+        }
+    },
+    "Concerns\\HasExcelImportAction": {
+        "kind": "trait",
+        "public_methods": {
+            "action": [
+                "action"
+            ],
+            "getDefaultName": [],
+            "use": [
+                "class",
+                "attributes"
+            ]
+        }
+    },
+    "Concerns\\HasFormActionHooks": {
+        "kind": "trait",
+        "public_methods": {
+            "additionalData": [
+                "data"
+            ],
+            "afterImport": [
+                "closure"
+            ],
+            "beforeImport": [
+                "closure"
+            ],
+            "customImportData": [
+                "data"
+            ]
+        }
+    },
+    "Concerns\\HasSampleExcelFile": {
+        "kind": "trait",
+        "public_methods": {
+            "downloadSampleExcelFile": [],
+            "sampleExcel": [
+                "sampleData",
+                "fileName",
+                "exportClass",
+                "sampleButtonLabel",
+                "customiseActionUsing"
+            ],
+            "sampleFileExcel": [
+                "url",
+                "sampleButtonLabel",
+                "customiseActionUsing"
+            ],
+            "setActionCustomisationClosure": [
+                "customiseActionUsing"
+            ],
+            "setDefaultExportClass": [
+                "class"
+            ],
+            "setSampleButtonLabel": [
+                "label"
+            ],
+            "setSampleData": [
+                "data"
+            ],
+            "setSampleFileName": [
+                "name"
+            ]
+        }
+    },
+    "Concerns\\HasUploadForm": {
+        "kind": "trait",
+        "public_methods": {
+            "afterUploadField": [
+                "fields"
+            ],
+            "beforeUploadField": [
+                "fields"
+            ],
+            "disk": [
+                "disk"
+            ],
+            "mutateAfterValidationUsing": [
+                "closure"
+            ],
+            "mutateBeforeValidationUsing": [
+                "closure",
+                "shouldRetainBeforeValidationMutation"
+            ],
+            "uploadField": [
+                "closure"
+            ],
+            "validateUsing": [
+                "rules"
+            ],
+            "validationRules": [],
+            "visibility": [
+                "visibility"
+            ]
+        }
+    },
+    "DefaultImport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "model",
+                "attributes"
+            ],
+            "collection": [
+                "collection"
+            ],
+            "setAdditionalData": [
+                "additionalData"
+            ],
+            "setAfterValidationMutator": [
+                "closure"
+            ],
+            "setCollectionMethod": [
+                "closure"
+            ],
+            "setCustomImportData": [
+                "customImportData"
+            ]
+        }
+    },
+    "DefaultRelationshipImport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "model",
+                "attributes",
+                "additionalData",
+                "ownerRecord",
+                "relationship",
+                "table"
+            ],
+            "collection": [
+                "collection"
+            ],
+            "setAdditionalData": [
+                "additionalData"
+            ],
+            "setAfterValidationMutator": [
+                "closure"
+            ],
+            "setCollectionMethod": [
+                "closure"
+            ],
+            "setCustomImportData": [
+                "customImportData"
+            ]
+        }
+    },
+    "EnhancedDefaultImport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "model",
+                "attributes"
+            ],
+            "collection": [
+                "collection"
+            ],
+            "setAdditionalData": [
+                "additionalData"
+            ],
+            "setAfterValidationMutator": [
+                "closure"
+            ],
+            "setCollectionMethod": [
+                "closure"
+            ],
+            "setCustomImportData": [
+                "customImportData"
+            ]
+        }
+    },
+    "EnhancedDefaultRelationshipImport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "model",
+                "attributes",
+                "additionalData",
+                "ownerRecord",
+                "relationship",
+                "table"
+            ],
+            "collection": [
+                "collection"
+            ],
+            "setAdditionalData": [
+                "additionalData"
+            ],
+            "setAfterValidationMutator": [
+                "closure"
+            ],
+            "setCollectionMethod": [
+                "closure"
+            ],
+            "setCustomImportData": [
+                "customImportData"
+            ]
+        }
+    },
+    "ExcelImportAction": {
+        "kind": "class",
+        "public_methods": []
+    },
+    "ExcelImportPlugin": {
+        "kind": "class",
+        "public_methods": {
+            "boot": [
+                "panel"
+            ],
+            "get": [],
+            "getId": [],
+            "make": [],
+            "register": [
+                "panel"
+            ]
+        }
+    },
+    "Exceptions\\ImportStoppedException": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "userMessage",
+                "type",
+                "code",
+                "previous"
+            ],
+            "getType": [],
+            "getUserMessage": []
+        }
+    },
+    "SampleExcelExport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "data"
+            ],
+            "collection": [],
+            "headings": []
+        }
+    },
+    "Tables\\ExcelImportRelationshipAction": {
+        "kind": "class",
+        "public_methods": []
+    },
+    "ValidationImport": {
+        "kind": "class",
+        "public_methods": {
+            "__construct": [
+                "fail",
+                "rules",
+                "beforeValidationMutator"
+            ],
+            "collection": [
+                "collection"
+            ],
+            "transformErrors": [
+                "errors"
+            ]
+        }
+    }
+}
