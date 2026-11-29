@@ -492,10 +492,10 @@ it('imports contacts', function () {
 
 | | Laravel 11 | Laravel 12 | Laravel 13 |
 |---|---|---|---|
-| Filament 4 | PHP 8.2 - 8.4 | PHP 8.2 - 8.5 | PHP 8.3 - 8.5 |
-| Filament 5 | PHP 8.2 - 8.4 | PHP 8.2 - 8.5 | PHP 8.3 - 8.5 |
+| Filament 4 | PHP 8.2 - 8.4 | PHP 8.2 - 8.4 | PHP 8.3 - 8.4 |
+| Filament 5 | PHP 8.2 - 8.4 | PHP 8.2 - 8.4 | PHP 8.3 - 8.4 |
 
-Every combination in the table runs in CI.
+Every combination in the table runs in CI. PHP 8.5 follows once Laravel Excel supports it.
 
 ## Known limits
 
