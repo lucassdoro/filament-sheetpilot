@@ -9,7 +9,7 @@ Excel and CSV import action for Filament 4 and 5.
 
 SheetPilot adds an import button to any Filament resource or relation manager. Users upload a spreadsheet, the rows can be validated before anything is saved, and each row becomes a record. It keeps the public API of [`eightynine/filament-excel-import`](https://github.com/eightynine/filament-excel-import), so moving an existing panel over is mostly a namespace change.
 
-![Import modal](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/import-modal.png)
+![SheetPilot](https://raw.githubusercontent.com/lucassdoro/filament-sheetpilot/main/art/cover.jpg)
 
 ## Features
 
