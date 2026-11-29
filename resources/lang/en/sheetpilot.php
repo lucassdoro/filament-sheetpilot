@@ -3,7 +3,7 @@
 return [
     'import_action_heading' => 'Import Excel',
     'import_action_description' => 'Import data into the database from an Excel or CSV file',
-    'excel_data' => 'Excel Data',
+    'excel_data' => 'Spreadsheet',
     'download_sample_excel_file' => 'Download sample file',
 
     'import_failed' => 'Import failed',
@@ -12,9 +12,9 @@ return [
     'import_success' => 'Import complete',
     'import_success_message' => 'The file was imported successfully.',
 
-    'validation_failed' => 'Row :row failed validation: :messages',
-    'validation_nothing_saved' => 'No rows were saved. Fix the rows below and upload the file again.',
-    'validation_more_rows' => '{1} And 1 more row.|[2,*] And :count more rows.',
+    'validation_failed' => '{1} :message Row: :rows.|[2,*] :message Rows: :rows.',
+    'validation_nothing_saved' => 'No rows were saved. Fix these rows and upload the file again:',
+    'validation_more_rows' => '{1} :rows and 1 more|[2,*] :rows and :count more',
 
     'import_stopped_at_row' => 'The import stopped at row :row.',
     'import_rolled_back' => 'No rows were saved.',

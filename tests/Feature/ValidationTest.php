@@ -19,7 +19,7 @@ function uploadErrors(array $rows, string $extension = 'csv'): string
     return implode("\n", $component->errors()->all());
 }
 
-it('lists every invalid row and saves nothing', function (string $extension) {
+it('groups invalid rows by error and saves nothing', function (string $extension) {
     $errors = uploadErrors([
         ['name', 'email'],
         ['Ana', 'ana@example.com'],
@@ -29,14 +29,14 @@ it('lists every invalid row and saves nothing', function (string $extension) {
 
     expect($errors)
         ->toContain('No rows were saved.')
-        ->toContain('Row 3 failed validation: The name field is required.')
-        ->toContain('Row 4 failed validation: The email field must be a valid email address.')
-        ->not->toContain('Row 2 ');
+        ->toContain('The name field is required. Row: 3.')
+        ->toContain('The email field must be a valid email address. Row: 4.')
+        ->not->toContain('2');
 
     expect(Contact::count())->toBe(0);
 })->with(['csv', 'xlsx']);
 
-it('lists at most five invalid rows so the summary fits in the modal', function () {
+it('lists the same error once with at most five rows so the summary fits in the modal', function () {
     $rows = [['name', 'email']];
 
     for ($index = 1; $index <= 60; $index++) {
@@ -45,10 +45,10 @@ it('lists at most five invalid rows so the summary fits in the modal', function 
 
     $errors = uploadErrors($rows);
 
-    expect($errors)
-        ->toContain('Row 6 failed validation')
-        ->not->toContain('Row 7 failed validation')
-        ->toContain('And 55 more rows.');
+    expect($errors)->toBe(
+        'No rows were saved. Fix these rows and upload the file again: '
+        .'The email field must be a valid email address. Rows: 2, 3, 4, 5, 6 and 55 more.'
+    );
 });
 
 it('counts row numbers as the spreadsheet shows them when a blank row sits in the middle', function () {
@@ -59,7 +59,7 @@ it('counts row numbers as the spreadsheet shows them when a blank row sits in th
         ['Bia', 'invalid'],
     ]);
 
-    expect($errors)->toContain('Row 4 failed validation');
+    expect($errors)->toContain('Row: 4.');
 });
 
 it('imports nothing from a file with only the header', function () {
@@ -85,6 +85,13 @@ it('skips blank rows instead of validating them', function () {
 
     expect(uploadErrors([['name', 'email'], ['Ana', 'ana@example.com'], ['', ''], ['Bia', 'bia@example.com']]))->toBe('')
         ->and(Contact::count())->toBe(2);
+});
+
+it('writes the summary in the app language', function () {
+    app()->setLocale('pt_BR');
+
+    expect(uploadErrors([['name', 'email'], ['Ana', 'invalid'], ['Bia', 'invalid']]))
+        ->toBe('Nenhuma linha foi gravada. Corrija estas linhas e envie o arquivo de novo: The email field must be a valid email address. Linhas: 2, 3.');
 });
 
 it('rejects file types other than xlsx, xls and csv', function () {

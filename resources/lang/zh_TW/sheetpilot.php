@@ -3,7 +3,7 @@
 return [
     'import_action_heading' => '匯入試算表',
     'import_action_description' => '從 Excel 或 CSV 檔案匯入資料到資料庫',
-    'excel_data' => '試算表資料',
+    'excel_data' => '試算表檔案',
     'download_sample_excel_file' => '下載範例檔案',
 
     'import_failed' => '匯入失敗',
@@ -12,9 +12,9 @@ return [
     'import_success' => '匯入完成',
     'import_success_message' => '檔案已成功匯入。',
 
-    'validation_failed' => '第 :row 列驗證失敗：:messages',
+    'validation_failed' => ':message 列：:rows。',
     'validation_nothing_saved' => '沒有儲存任何列。請修正以下各列後重新上傳檔案。',
-    'validation_more_rows' => '還有 :count 列。',
+    'validation_more_rows' => ':rows 等，另有 :count 列',
 
     'import_stopped_at_row' => '匯入在第 :row 列停止。',
     'import_rolled_back' => '沒有儲存任何列。',

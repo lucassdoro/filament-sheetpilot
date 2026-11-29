@@ -27,6 +27,8 @@ trait HasUploadForm
 
     protected string|Closure|null $visibility = 'public';
 
+    protected string|Closure|null $uploadFieldLabel = null;
+
     protected array $validationRules = [];
 
     protected bool $validate = false;
@@ -75,6 +77,13 @@ trait HasUploadForm
         foreach ($fields as $field) {
             $this->afterUploadFieldFormFields[] = $field;
         }
+
+        return $this;
+    }
+
+    public function uploadFieldLabel(string|Closure|null $label): static
+    {
+        $this->uploadFieldLabel = $label;
 
         return $this;
     }
@@ -157,13 +166,7 @@ trait HasUploadForm
     {
         $fileUpload = FileUpload::make('upload')
             ->acceptedFileTypes($this->acceptedFileTypes)
-            ->label(function ($livewire) {
-                if (! method_exists($livewire, 'getTable')) {
-                    return __('sheetpilot::sheetpilot.excel_data');
-                }
-
-                return str($livewire->getTable()->getPluralModelLabel())->title().' '.__('sheetpilot::sheetpilot.excel_data');
-            })
+            ->label(fn () => $this->evaluate($this->uploadFieldLabel) ?? __('sheetpilot::sheetpilot.excel_data'))
             ->storeFiles($this->storeFiles)
             ->preventFilePathTampering()
             ->disk(fn () => $this->getUploadDisk())

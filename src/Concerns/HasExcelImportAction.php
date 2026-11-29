@@ -38,6 +38,10 @@ trait HasExcelImportAction
 
     protected bool $shouldDeleteUploadedFile = false;
 
+    protected Notification|Closure|null $stoppedNotification = null;
+
+    protected bool $isStoppedNotificationDisabled = false;
+
     public static function getDefaultName(): ?string
     {
         return 'import';
@@ -82,6 +86,24 @@ trait HasExcelImportAction
     {
         $this->shouldDeleteUploadedFile = $condition;
 
+        return $this;
+    }
+
+    public function stoppedNotification(Notification|Closure|null $notification): static
+    {
+        $this->stoppedNotification = $notification;
+        $this->isStoppedNotificationDisabled = $notification === null;
+
+        return $this;
+    }
+
+    public function sendSuccessNotification(): static
+    {
+        return $this;
+    }
+
+    public function sendFailureNotification(): static
+    {
         return $this;
     }
 
@@ -144,7 +166,7 @@ trait HasExcelImportAction
                 throw $exception;
             } catch (Throwable $exception) {
                 report($exception);
-                $this->notifyImportFailed($import);
+                $this->notifyImportFailed($import, $exception);
                 $this->halt();
             }
 
@@ -270,6 +292,10 @@ trait HasExcelImportAction
 
     protected function notifyImportStopped(ImportStoppedException $exception): void
     {
+        if ($this->isStoppedNotificationDisabled) {
+            return;
+        }
+
         [$status, $title] = match ($exception->getType()) {
             'warning' => ['warning', 'import_warning'],
             'info' => ['info', 'import_information'],
@@ -277,26 +303,36 @@ trait HasExcelImportAction
             default => ['danger', 'import_failed'],
         };
 
-        $this->notify($status, $title, $exception->getUserMessage());
+        $notification = $this->makeNotification($status, __("sheetpilot::sheetpilot.{$title}"), $exception->getUserMessage());
+
+        $this->sendNotification($this->stoppedNotification, $notification, [
+            'type' => $exception->getType(),
+            'message' => $exception->getUserMessage(),
+        ]);
     }
 
     protected function notifyImportFinished(object $import): void
     {
-        if (! $this->countsRows($import)) {
-            $this->notify('success', 'import_success', __('sheetpilot::sheetpilot.import_success_message'));
-
+        if ($this->isSuccessNotificationDisabled) {
             return;
         }
 
-        $savedRows = $import->savedRows();
+        $savedRows = $this->countsRows($import) ? $import->savedRows() : null;
 
-        if ($savedRows === 0) {
-            $this->notify('warning', 'import_warning', __('sheetpilot::sheetpilot.import_nothing_imported'));
+        $notification = $savedRows === 0
+            ? $this->makeNotification('warning', __('sheetpilot::sheetpilot.import_warning'), __('sheetpilot::sheetpilot.import_nothing_imported'))
+            : $this->makeNotification('success', $this->getSuccessNotificationTitle() ?: __('sheetpilot::sheetpilot.import_success'), $this->describeSuccess($savedRows));
 
-            return;
+        $this->sendNotification($this->successNotification, $notification, ['savedRows' => $savedRows]);
+    }
+
+    protected function describeSuccess(?int $savedRows): string
+    {
+        if ($savedRows === null) {
+            return __('sheetpilot::sheetpilot.import_success_message');
         }
 
-        $this->notify('success', 'import_success', trans_choice('sheetpilot::sheetpilot.import_success_count', $savedRows, ['count' => $savedRows]));
+        return trans_choice('sheetpilot::sheetpilot.import_success_count', $savedRows, ['count' => $savedRows]);
     }
 
     protected function countsRows(object $import): bool
@@ -304,20 +340,36 @@ trait HasExcelImportAction
         return $import instanceof DefaultImport && ! $import->hasCollectionMethod();
     }
 
-    protected function notifyImportFailed(object $import): void
+    protected function notifyImportFailed(object $import, Throwable $exception): void
     {
-        $this->notify('danger', 'import_failed', $this->describeFailure($import), persistent: true);
+        if ($this->isFailureNotificationDisabled) {
+            return;
+        }
+
+        $notification = $this->makeNotification(
+            'danger',
+            $this->getFailureNotificationTitle() ?: __('sheetpilot::sheetpilot.import_failed'),
+            $this->getFailureNotificationBody() ?: $this->describeFailure($import),
+        )->persistent();
+
+        $this->sendNotification($this->failureNotification, $notification, [
+            'exception' => $exception,
+            'failedRow' => $this->countsRows($import) ? $import->currentRow() : null,
+            'savedRows' => $this->countsRows($import) ? $import->savedRows() : null,
+        ]);
     }
 
-    private function notify(string $status, string $titleKey, string $body, bool $persistent = false): void
+    private function makeNotification(string $status, string $title, string $body): Notification
     {
-        $notification = Notification::make()
-            ->status($status)
-            ->title(__("sheetpilot::sheetpilot.{$titleKey}"))
-            ->body($body);
+        return Notification::make()->status($status)->title($title)->body($body);
+    }
 
-        if ($persistent) {
-            $notification->persistent();
+    private function sendNotification(Notification|Closure|null $customization, Notification $notification, array $injections): void
+    {
+        $notification = $this->evaluate($customization, ['notification' => $notification, ...$injections]) ?? $notification;
+
+        if (blank($notification->getTitle())) {
+            return;
         }
 
         $notification->send();

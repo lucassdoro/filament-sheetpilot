@@ -3,7 +3,7 @@
 return [
     'import_action_heading' => '导入表格',
     'import_action_description' => '从 Excel 或 CSV 文件导入数据到数据库',
-    'excel_data' => '表格数据',
+    'excel_data' => '表格文件',
     'download_sample_excel_file' => '下载示例文件',
 
     'import_failed' => '导入失败',
@@ -12,9 +12,9 @@ return [
     'import_success' => '导入完成',
     'import_success_message' => '文件已成功导入。',
 
-    'validation_failed' => '第 :row 行验证失败：:messages',
+    'validation_failed' => ':message 行：:rows。',
     'validation_nothing_saved' => '没有保存任何行。请修正以下行后重新上传文件。',
-    'validation_more_rows' => '还有 :count 行。',
+    'validation_more_rows' => ':rows 等，另有 :count 行',
 
     'import_stopped_at_row' => '导入在第 :row 行停止。',
     'import_rolled_back' => '没有保存任何行。',

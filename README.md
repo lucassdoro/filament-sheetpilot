@@ -99,8 +99,10 @@ There is no `filament-excel-import:install` equivalent. SheetPilot has no migrat
 | `disk` | Same. Without it, the disk comes from `sheetpilot.upload_disk`, then `excel-import.upload_disk`, then the default disk |
 | `sampleExcel`, `sampleFileExcel`, `setSampleData`, `setSampleFileName`, `setSampleButtonLabel`, `setDefaultExportClass`, `downloadSampleExcelFile`, `setActionCustomisationClosure` | Same |
 | `action` | Only accepts `'importData'`, as before. Other values throw `InvalidArgumentException` |
-| `authorizeCreate`, `deleteUploadedFile`, `useTransaction` | New, opt-in |
-| Validation message | Says that no rows were saved and lists at most 5 rows |
+| `authorizeCreate`, `deleteUploadedFile`, `useTransaction`, `uploadFieldLabel`, `stoppedNotification` | New, opt-in |
+| `successNotification`, `successNotificationTitle`, `failureNotification`, `failureNotificationTitle`, `failureNotificationBody` | Filament's own methods, now applied to the import notifications |
+| Upload field label | `Spreadsheet` instead of `{Model plural} Excel Data` |
+| Validation message | Says that no rows were saved and lists each error once with up to 5 rows |
 | Blank rows | Skipped instead of saved or validated |
 | File types | Only `.xlsx`, `.xls` and `.csv`, read with the matching reader |
 | Success notification | Says how many rows were imported, and warns when the file had none |
@@ -113,7 +115,7 @@ There is no `filament-excel-import:install` equivalent. SheetPilot has no migrat
 
 ### Validation
 
-The whole file is validated before anything is saved. If a row fails, nothing is imported and the upload field shows every invalid row with its spreadsheet row number:
+The whole file is validated before anything is saved. If a row fails, nothing is imported and the upload field lists each error once, with the spreadsheet rows that have it:
 
 ```php
 ExcelImportAction::make()
@@ -124,9 +126,7 @@ ExcelImportAction::make()
 ```
 
 ```
-No rows were saved. Fix the rows below and upload the file again.
-Row 3 failed validation: The name field is required.
-Row 7 failed validation: The email field must be a valid email address.
+No rows were saved. Fix these rows and upload the file again: The name field is required. Row: 3. The email field must be a valid email address. Rows: 7, 9, 12, 15, 18 and 40 more.
 ```
 
 Change the data before validation, and keep the change for the import by passing `true`:
@@ -228,6 +228,45 @@ ExcelImportAction::make()
     ->visibility('private')
     ->storeFiles(true)
     ->uploadField(fn (FileUpload $upload) => $upload->maxSize(2048));
+```
+
+### Labels and notifications
+
+The action is a regular Filament action, so the button and the modal use the usual methods:
+
+```php
+ExcelImportAction::make()
+    ->label('Import contacts')
+    ->icon('heroicon-o-document-arrow-up')
+    ->color('primary')
+    ->modalHeading('Import contacts')
+    ->modalDescription('Upload the spreadsheet exported from the CRM.')
+    ->modalSubmitActionLabel('Import')
+    ->uploadFieldLabel('Contacts file');
+```
+
+Notifications use Filament's notification methods. Set a title, change the whole notification, or pass `null` to send none:
+
+```php
+use Filament\Notifications\Notification;
+
+ExcelImportAction::make()
+    ->successNotificationTitle('Contacts imported')
+    ->successNotification(fn (Notification $notification, ?int $savedRows) => $notification
+        ->body("{$savedRows} contacts are ready."))
+    ->failureNotificationTitle('Could not import contacts')
+    ->failureNotification(fn (Notification $notification, Throwable $exception, ?int $failedRow, ?int $savedRows) => $notification
+        ->body("Check row {$failedRow}."))
+    ->stoppedNotification(fn (Notification $notification, string $type, string $message) => $notification
+        ->title('Import stopped'));
+```
+
+`$savedRows` and `$failedRow` are `null` for custom import classes that do not count rows. The stopped notification is the one sent by `stopImportWith*()`.
+
+Every default text comes from the translation files. Publish them to change the wording for the whole app:
+
+```bash
+php artisan vendor:publish --tag=sheetpilot-translations
 ```
 
 ### Sample file

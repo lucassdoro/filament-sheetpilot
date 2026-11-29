@@ -11,12 +11,16 @@ First release. Same public API as `eightynine/filament-excel-import` under the `
 - `authorizeCreate()` hides the action and blocks it on the server when creating is not allowed, using the relation manager's or the resource's `canCreate()`.
 - `deleteUploadedFile()` removes the uploaded spreadsheet after a successful import.
 - `useTransaction(?string $connection = null)` wraps the import in a transaction on the model's connection.
+- `uploadFieldLabel()` sets the label of the upload field.
+- `successNotification()`, `successNotificationTitle()`, `failureNotification()`, `failureNotificationTitle()` and `failureNotificationBody()` change the import notifications. The closures receive `$savedRows`, and the failure one also gets `$exception` and `$failedRow`.
+- `stoppedNotification()` changes the notification sent by `stopImportWith*()`, with `$type` and `$message`.
 - Portuguese (`pt_BR`) translations.
 
 ### Changed from eightynine/filament-excel-import
 
 - An error during the import shows a notification instead of an error page. For the default import it says the row where it stopped; for custom import classes the message is generic. The exception is still reported. Validation, authorization and Filament halt exceptions are not caught.
-- The validation message says that no rows were saved and lists at most 5 invalid rows.
+- The validation message says that no rows were saved and lists each error once, with up to 5 of the rows that have it.
+- The upload field is labeled `Spreadsheet` instead of `{Model plural} Excel Data`.
 - Blank rows are skipped.
 - Only `.xlsx`, `.xls` and `.csv` files are accepted, and each is read with the matching reader.
 - The success notification says how many rows were imported, and a file without rows shows a warning.

@@ -20,8 +20,7 @@ class ValidationImport implements ToCollection, WithHeadingRow
 
     public function collection(Collection $collection)
     {
-        $failedRows = [];
-        $hiddenRows = 0;
+        $rowsByMessage = [];
 
         foreach ($collection as $index => $row) {
             if (DefaultImport::isEmptyRow($row)) {
@@ -34,26 +33,13 @@ class ValidationImport implements ToCollection, WithHeadingRow
                 $data = call_user_func($this->beforeValidationMutator, $data);
             }
 
-            $validator = Validator::make($data, $this->rules);
-
-            if ($validator->passes()) {
-                continue;
+            foreach (Validator::make($data, $this->rules)->errors()->all() as $message) {
+                $rowsByMessage[$message][] = $index + 2;
             }
-
-            if (count($failedRows) >= self::MAX_LISTED_ROWS) {
-                $hiddenRows++;
-
-                continue;
-            }
-
-            $failedRows[] = __('sheetpilot::sheetpilot.validation_failed', [
-                'row' => $index + 2,
-                'messages' => $this->transformErrors($validator->errors()->getMessages()),
-            ]);
         }
 
-        if ($failedRows !== []) {
-            call_user_func($this->fail, $this->summarize($failedRows, $hiddenRows));
+        if ($rowsByMessage !== []) {
+            call_user_func($this->fail, $this->summarize($rowsByMessage));
         }
 
         return $collection;
@@ -64,14 +50,29 @@ class ValidationImport implements ToCollection, WithHeadingRow
         return implode("\n", array_merge(...array_values($errors)));
     }
 
-    protected function summarize(array $failedRows, int $hiddenRows): string
+    protected function summarize(array $rowsByMessage): string
     {
-        $lines = [__('sheetpilot::sheetpilot.validation_nothing_saved'), ...$failedRows];
+        $lines = [__('sheetpilot::sheetpilot.validation_nothing_saved')];
 
-        if ($hiddenRows > 0) {
-            $lines[] = trans_choice('sheetpilot::sheetpilot.validation_more_rows', $hiddenRows, ['count' => $hiddenRows]);
+        foreach ($rowsByMessage as $message => $rows) {
+            $lines[] = trans_choice('sheetpilot::sheetpilot.validation_failed', count($rows), [
+                'message' => $message,
+                'rows' => $this->listRows($rows),
+            ]);
         }
 
-        return implode("\n", $lines);
+        return implode(' ', $lines);
+    }
+
+    protected function listRows(array $rows): string
+    {
+        $listedRows = implode(', ', array_slice($rows, 0, self::MAX_LISTED_ROWS));
+        $hiddenRows = count($rows) - self::MAX_LISTED_ROWS;
+
+        if ($hiddenRows <= 0) {
+            return $listedRows;
+        }
+
+        return trans_choice('sheetpilot::sheetpilot.validation_more_rows', $hiddenRows, ['rows' => $listedRows, 'count' => $hiddenRows]);
     }
 }

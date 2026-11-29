@@ -12,9 +12,9 @@ return [
     'import_success' => 'Importação concluída',
     'import_success_message' => 'O arquivo foi importado com sucesso.',
 
-    'validation_failed' => 'A linha :row não passou na validação: :messages',
-    'validation_nothing_saved' => 'Nenhuma linha foi gravada. Corrija as linhas abaixo e envie o arquivo de novo.',
-    'validation_more_rows' => '{1} E mais 1 linha.|[2,*] E mais :count linhas.',
+    'validation_failed' => '{1} :message Linha: :rows.|[2,*] :message Linhas: :rows.',
+    'validation_nothing_saved' => 'Nenhuma linha foi gravada. Corrija estas linhas e envie o arquivo de novo:',
+    'validation_more_rows' => '{1} :rows e mais 1|[2,*] :rows e mais :count',
 
     'import_stopped_at_row' => 'A importação parou na linha :row.',
     'import_rolled_back' => 'Nenhuma linha foi gravada.',
