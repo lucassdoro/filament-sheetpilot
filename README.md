@@ -28,7 +28,7 @@ SheetPilot adds an import button to any Filament resource or relation manager. U
 - PHP 8.2 or higher (8.3 for Laravel 13)
 - Laravel 11, 12 or 13
 - Filament 4.13 or higher, or Filament 5
-- [Laravel Excel](https://laravel-excel.com) 3.1 or 4 (4 needs Laravel 12 or 13), installed with the package
+- [Laravel Excel](https://laravel-excel.com) 3.1, installed with the package
 
 ## Installation
 
